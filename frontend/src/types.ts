@@ -49,3 +49,5 @@ export interface SearchParams {
   page: number;
   pageSize: number;
 }
+
+export type SearchCriteria = Omit<SearchParams, "page">;
