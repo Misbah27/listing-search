@@ -63,9 +63,14 @@ def matches(listing: Listing, filters: Filters) -> bool:
         return False
     if filters.min_bedrooms is not None and listing.bedrooms < filters.min_bedrooms:
         return False
-    if filters.city_key is not None and normalize_text(listing.city) != filters.city_key:
+    if (
+        filters.city_key is not None
+        and normalize_text(listing.city) != filters.city_key
+    ):
         return False
-    if filters.keyword_terms and not filters.keyword_terms <= tokenize(listing.description):
+    if filters.keyword_terms and not filters.keyword_terms <= tokenize(
+        listing.description
+    ):
         return False
     return True
 

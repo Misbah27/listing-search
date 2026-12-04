@@ -1,4 +1,3 @@
-from re import match
 import json
 from datetime import date
 
@@ -34,10 +33,12 @@ def write_json(tmp_path, data):
 
 # happy path
 
+
 def test_load_sample_file():
     listings = load_listings()
     assert len(listings) == 12
     assert all(isinstance(item, Listing) for item in listings)
+
 
 def test_parses_types_and_aliases(tmp_path):
     [listing] = load_listings(write_json(tmp_path, [VALID]))
@@ -45,16 +46,20 @@ def test_parses_types_and_aliases(tmp_path):
     assert listing.status is Status.ACTIVE
     assert listing.key == ("MLS_A", "A1")
 
+
 def test_listing_is_immutable(tmp_path):
     [listing] = load_listings(write_json(tmp_path, [VALID]))
     with pytest.raises(Exception):
         listing.price = 1
 
+
 # file level failures
+
 
 def test_missing_file_raises(tmp_path):
     with pytest.raises(DataLoadError, match="not found"):
         load_listings(tmp_path / "nope.json")
+
 
 def test_malformed_json_raises(tmp_path):
     path = tmp_path / "bad.json"
@@ -62,15 +67,17 @@ def test_malformed_json_raises(tmp_path):
     with pytest.raises(DataLoadError, match="Ivalid JSON"):
         load_listings(path)
 
+
 def test_top_level_not_array_raises(tmp_path):
     with pytest.raises(DataLoadError, match="array"):
-        load_listings(write_json(tmp_path, {"listings":[]}))
+        load_listings(write_json(tmp_path, {"listings": []}))
 
 
 # record level failures
 
+
 def test_negative_price_is_skipped_and_logged(tmp_path, caplog):
-    bad = {**VALID, "id":"A2", "price":-5}
+    bad = {**VALID, "id": "A2", "price": -5}
     listings = load_listings(write_json(tmp_path, [VALID, bad]))
     assert [item.id for item in listings] == ["A1"]
     assert "Skipping invalid record at index 1" in caplog.text
@@ -81,14 +88,16 @@ def test_unknown_status_is_skipped(tmp_path):
     listings = load_listings(write_json(tmp_path, [VALID, bad]))
     assert [item.id for item in listings] == ["A1"]
 
+
 def test_empty_array_returns_empty_list(tmp_path):
     assert load_listings(write_json(tmp_path, [])) == []
 
 
 # Identity level failures
 
+
 def test_same_id_different_source_both_kept(tmp_path):
-    other = {**VALID, "source":"MLS_B"}
+    other = {**VALID, "source": "MLS_B"}
     listings = load_listings(write_json(tmp_path, [VALID, other]))
     assert {item.key for item in listings} == {("MLS_A", "A1"), ("MLS_B", "A1")}
 
@@ -99,5 +108,3 @@ def test_duplicate_source_and_id_keeps_first(tmp_path, caplog):
     assert len(listings) == 1
     assert listings[0].price == 450000
     assert "duplicate key" in caplog.text
-
-

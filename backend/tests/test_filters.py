@@ -5,8 +5,8 @@ from app.filters import Filters, apply_filters
 from app.repository import load_listings
 from tests.helpers import make_listing
 
+#  validation
 
-#  validation 
 
 @pytest.mark.parametrize(
     "kwargs, code, field",
@@ -33,7 +33,8 @@ def test_blank_city_means_no_city_filter():
     assert Filters(city="   ").city_key is None
 
 
-# matching 
+# matching
+
 
 def test_no_filters_returns_everything():
     listings = [make_listing(id="1"), make_listing(id="2")]
@@ -41,7 +42,9 @@ def test_no_filters_returns_everything():
 
 
 def test_price_bounds_are_inclusive():
-    listings = [make_listing(id=str(p), price=p) for p in (399999, 400000, 500000, 500001)]
+    listings = [
+        make_listing(id=str(p), price=p) for p in (399999, 400000, 500000, 500001)
+    ]
     result = apply_filters(listings, Filters(min_price=400000, max_price=500000))
     assert [item.price for item in result] == [400000, 500000]
 
@@ -86,10 +89,14 @@ def test_filters_combine():
     assert result == [a]
 
 
-#  against the real sample data 
+#  against the real sample data
+
 
 def test_sample_springfield_has_four_listings():
     result = apply_filters(load_listings(), Filters(city="springfield"))
     assert {item.key for item in result} == {
-        ("MLS_A", "A1"), ("MLS_B", "B7"), ("MLS_A", "A2"), ("MLS_B", "B8"),
+        ("MLS_A", "A1"),
+        ("MLS_B", "B7"),
+        ("MLS_A", "A2"),
+        ("MLS_B", "B8"),
     }

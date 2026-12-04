@@ -20,6 +20,7 @@ _BASE = dict(
     description="Nice home.",
 )
 
+
 def make_listing(**overrides) -> Listing:
-    """Build a valid lisitng, changing only the fields test cares about """
+    """Build a valid lisitng, changing only the fields test cares about"""
     return Listing(**{**_BASE, **overrides})

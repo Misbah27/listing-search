@@ -35,4 +35,3 @@ class Listing(BaseModel):
     def key(self) -> tuple[str, str]:
         """Globally unique identity . 'id' is alone unique within a source"""
         return (self.source, self.id)
-
